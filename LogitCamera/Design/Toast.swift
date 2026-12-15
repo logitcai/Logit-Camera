@@ -13,6 +13,12 @@ struct Toast: View {
 
     var body: some View {
         HStack(spacing: 10) {
+            if isWarning {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(.caption2, weight: .semibold))
+                    .foregroundStyle(Theme.Palette.warning)
+                    .accessibilityHidden(true)
+            }
             Text(text)
                 .font(Theme.Typeface.body)
                 .foregroundStyle(isWarning ? Theme.Palette.warning : Theme.Palette.ink)
@@ -20,22 +26,26 @@ struct Toast: View {
                 .multilineTextAlignment(.leading)
             if let action {
                 Rectangle().fill(Theme.Palette.hairline).frame(width: 1, height: 14)
+                    .accessibilityHidden(true)
                 Button(action.title, action: action.run)
                     .font(Theme.Typeface.body.weight(.semibold))
                     .foregroundStyle(Theme.Palette.accent)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: Theme.Metric.minTapTarget)
                     .accessibilityIdentifier("toast.action")
             }
         }
         .padding(.horizontal, 14)
-        .frame(minHeight: 36)
-        .background(Color.black.opacity(0.72), in: Capsule())
-        .overlay(Capsule().stroke(isWarning ? Theme.Palette.warning.opacity(0.5) : Theme.Palette.hairline,
+        .frame(minHeight: 38)
+        .background(Color.black.opacity(0.78), in: Capsule())
+        .overlay(Capsule().stroke(isWarning ? Theme.Palette.warning.opacity(0.6) : Theme.Palette.hairline,
                                   lineWidth: 1))
         .hudTypeSize()
         .accessibilityElement(children: .combine)
+        .accessibilityHint(action.map { "轻点两下以\($0.title)" } ?? "")
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityIdentifier("camera.notice")
+        .onAppear { AccessibilityNotification.Announcement(text).post() }
+        .onChange(of: text) { _, value in AccessibilityNotification.Announcement(value).post() }
     }
 }
 

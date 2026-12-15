@@ -8,6 +8,7 @@ struct CameraView: View {
     @State private var controlsHeight: CGFloat = 150
     @State private var pinchBase: Double?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var agent: AgentController { model.agent }
 
@@ -127,9 +128,9 @@ struct CameraView: View {
                     if agent.isEnabled { AICaption(text: agent.caption) }
                 }
                 .padding(.bottom, 14)
-                .animation(.easeOut(duration: 0.3), value: model.burstPreview?.id)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: model.burstPreview?.id)
             }
-            .animation(.easeInOut(duration: 0.5), value: agent.isEnabled)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: agent.isEnabled)
             .overlay(alignment: .topLeading) {
                 if let diagnostics = agent.diagnostics {
                     Text(diagnostics)
@@ -176,6 +177,7 @@ struct CameraView: View {
                 Image(systemName: model.state.phase == .denied ? "camera.badge.ellipsis" : "camera")
                     .font(.system(size: 30, weight: .ultraLight))
                     .foregroundStyle(Theme.Palette.inkSecondary)
+                    .accessibilityHidden(true)
             }
             Text(model.state.message)
                 .font(.subheadline)
@@ -190,6 +192,16 @@ struct CameraView: View {
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.black.opacity(0.85))
+        .onAppear {
+            if model.state.phase != .starting {
+                AccessibilityNotification.Announcement(model.state.message).post()
+            }
+        }
+        .onChange(of: model.state.message) { _, message in
+            if model.state.phase != .ready && model.state.phase != .starting {
+                AccessibilityNotification.Announcement(message).post()
+            }
+        }
     }
 
     private func outlineButton(_ title: String, action: @escaping () -> Void) -> some View {
@@ -225,9 +237,9 @@ struct CameraView: View {
             }
         }
         .padding(.bottom, 6)
-        .animation(.snappy(duration: 0.25), value: model.notice)
-        .animation(.snappy(duration: 0.25), value: dialOpen)
-        .animation(.snappy(duration: 0.25), value: model.showsLookStrip)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: model.notice)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: dialOpen)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: model.showsLookStrip)
     }
 
     private func resumeAI() {
@@ -273,6 +285,7 @@ struct CameraView: View {
                 } else {
                     Image(systemName: "photo").font(.system(size: 17, weight: .light))
                         .foregroundStyle(Theme.Palette.inkTertiary)
+                        .accessibilityHidden(true)
                 }
             }
             .frame(width: 44, height: 44)
@@ -281,10 +294,13 @@ struct CameraView: View {
             .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.Palette.hairline, lineWidth: 1))
             .frame(width: 56, height: 56)
             .contentShape(Rectangle())
+            .opacity(model.latestPhoto == nil ? 0.5 : 1)
         }
         .buttonStyle(.plain)
         .disabled(model.latestPhoto == nil)
         .accessibilityLabel("查看刚拍摄的照片")
+        .accessibilityValue(model.latestPhoto == nil ? "暂无照片" : "已有照片")
+        .accessibilityHint(model.latestPhoto == nil ? "拍摄后可在此查看" : "打开照片详情、查看 EXIF 或更换滤镜")
         .accessibilityIdentifier("camera.photo")
     }
 

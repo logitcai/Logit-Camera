@@ -16,6 +16,7 @@ struct AIDetailSheet: View {
                         HStack(spacing: 8) {
                             Circle().fill(agent.isEnabled ? Theme.Palette.accent : Theme.Palette.inkTertiary)
                                 .frame(width: 7, height: 7)
+                                .accessibilityHidden(true)
                             Text(agent.status).font(.subheadline.weight(.semibold))
                             Spacer()
                             Text("第 \(agent.calls) 轮").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
@@ -71,13 +72,19 @@ struct AIDetailSheet: View {
                             Text(String(format: "%.0f%%", report.score * 100)).font(.caption.monospacedDigit())
                         }
                         ForEach(Array(report.statuses.filter(\.available).enumerated()), id: \.offset) { _, status in
+                            let triggerName = AgentText.trigger(status.trigger.kind)
+                            let thresholdText = String(format: "%.2f", status.trigger.threshold)
                             HStack {
                                 Image(systemName: status.satisfied ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(status.satisfied ? Theme.Palette.accent : .secondary)
-                                Text(AgentText.trigger(status.trigger.kind))
+                                    .accessibilityHidden(true)
+                                Text(triggerName)
                                 Spacer()
-                                Text(String(format: "%.2f", status.trigger.threshold)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                Text(thresholdText).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                             }
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(triggerName)
+                            .accessibilityValue("\(status.satisfied ? "已满足" : "未满足")，阈值 \(thresholdText)")
                         }
                     } header: {
                         Text("时机信号")
@@ -101,6 +108,7 @@ struct AIDetailSheet: View {
                                 Text(entry.text).font(.caption)
                                 Text(entry.date, style: .time).font(.caption2).foregroundStyle(.secondary)
                             }
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 }

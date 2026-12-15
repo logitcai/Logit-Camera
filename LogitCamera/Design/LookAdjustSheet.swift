@@ -46,6 +46,7 @@ struct LookAdjustSheet: View {
             .alert("给这个滤镜起个名字", isPresented: $naming) {
                 TextField("名字", text: $name)
                 Button("保存") { model.saveMyLook(named: name) }
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Button("取消", role: .cancel) {}
             }
         }
@@ -59,13 +60,14 @@ struct LookAdjustSheet: View {
     private func slider(_ title: String, _ key: WritableKeyPath<LookAdjustments, Double>,
                         _ range: ClosedRange<Double>) -> some View {
         let value = model.lookAdjustments[keyPath: key]
+        let formatted = value == 0 ? "0" : String(format: "%+.0f", value * 100)
         return VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(title).font(.subheadline)
                 Spacer()
-                Text(value == 0 ? "0" : String(format: "%+.0f", value * 100))
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundStyle(value == 0 ? .secondary : .primary)
+                Text(formatted)
+                    .font(.system(.caption, design: .monospaced, weight: value == 0 ? .regular : .semibold))
+                    .foregroundStyle(value == 0 ? .secondary : Theme.Palette.accent)
             }
             Slider(value: Binding(get: { model.lookAdjustments[keyPath: key] },
                                   set: { model.lookAdjustments[keyPath: key] = ($0 * 100).rounded() / 100 }),
@@ -74,5 +76,8 @@ struct LookAdjustSheet: View {
         .onTapGesture(count: 2) { model.lookAdjustments[keyPath: key] = 0 }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(title)
+        .accessibilityValue(formatted)
+        .accessibilityHint(value == 0 ? "" : "轻点两下可重置为 0")
+        .accessibilityAction(named: "重置\(title)") { model.lookAdjustments[keyPath: key] = 0 }
     }
 }

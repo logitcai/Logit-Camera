@@ -6,6 +6,7 @@ import SwiftUI
 struct ZoomSelector: View {
     let model: CameraModel
     @State private var scrubStart: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var zoom: Double { Double(model.state.zoom) }
     private var stops: [Double] {
@@ -26,20 +27,23 @@ struct ZoomSelector: View {
                             .lineLimit(1)
                             .foregroundStyle(active ? Theme.color(for: origin) : Theme.Palette.inkSecondary)
                             .frame(width: active ? 40 : 32, height: active ? 40 : 32)
-                            .background(Color.black.opacity(0.5), in: Circle())
-                            .overlay(Circle().stroke(active ? Theme.color(for: origin).opacity(0.6) : Theme.Palette.hairline,
-                                                     lineWidth: 1))
-                            .frame(width: 44, height: 44)
+                            .background(Color.black.opacity(0.55), in: Circle())
+                            .overlay(Circle().stroke(active ? Theme.color(for: origin).opacity(0.75) : Theme.Palette.hairline,
+                                                     lineWidth: active ? 1.5 : 1))
+                            .frame(width: Theme.Metric.minTapTarget, height: Theme.Metric.minTapTarget)
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(!model.state.canCapture)
+                    .opacity(model.state.canCapture ? 1 : 0.4)
                     .accessibilityLabel("变焦 \(CameraText.zoom(Float(stop)))")
+                    .accessibilityValue(active ? "当前 \(CameraText.zoom(Float(zoom)))" : "")
+                    .accessibilityHint("点按切换镜头，左右拖动无极变焦")
                     .accessibilityAddTraits(active ? .isSelected : [])
                     .accessibilityIdentifier("zoom.\(stop == stop.rounded() ? String(Int(stop)) : String(stop))")
                 }
             }
-            .animation(.snappy(duration: 0.2), value: activeStop)
+            .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: activeStop)
             .overlay(alignment: .top) {
                 if scrubStart != nil {
                     Text(CameraText.zoom(Float(zoom)))

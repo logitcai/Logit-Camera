@@ -7,6 +7,8 @@ struct AIButton: View {
     /// AI 已放行（就绪或正在拍）：瞳孔移到中心，表示「对准了」。
     let aligned: Bool
     let action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         Button(action: action) {
@@ -18,7 +20,7 @@ struct AIButton: View {
                             .fill(isOn ? Theme.Palette.accent : Theme.Palette.inkSecondary)
                     }
                     .frame(width: 22, height: 22)
-                    .animation(.spring(duration: 0.4), value: aligned)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.4), value: aligned)
                 Text("AI")
                     .font(.system(.caption2, design: .monospaced, weight: .bold))
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -31,7 +33,9 @@ struct AIButton: View {
                     .shadow(color: isOn ? Theme.Palette.accent.opacity(0.55) : .clear, radius: 8)
             }
             .contentShape(Circle())
+            .opacity(isEnabled ? 1 : 0.4)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("AI 自动相机")
         .accessibilityValue(isOn ? "已开启" : "已关闭")
         .accessibilityHint("自动选择光圈、曝光、变焦和照片画幅")

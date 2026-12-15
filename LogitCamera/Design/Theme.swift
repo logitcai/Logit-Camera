@@ -7,11 +7,11 @@ enum Theme {
     enum Palette {
         static let background = Color.black
         static let ink = Color.white.opacity(0.92)
-        static let inkSecondary = Color.white.opacity(0.6)
-        static let inkTertiary = Color.white.opacity(0.38)
-        static let hairline = Color.white.opacity(0.18)
+        static let inkSecondary = Color.white.opacity(0.68)
+        static let inkTertiary = Color.white.opacity(0.52)
+        static let hairline = Color.white.opacity(0.26)
         static let accent = Color(red: 0x3D / 255, green: 0xF5 / 255, blue: 0xC8 / 255)
-        static let accentDim = accent.opacity(0.35)
+        static let accentDim = accent.opacity(0.5)
         static let warning = Color(red: 0xFF / 255, green: 0xB5 / 255, blue: 0x47 / 255)
         static let scrim = Color.black.opacity(0.4)
     }
@@ -30,6 +30,7 @@ enum Theme {
         static let hairline: CGFloat = 1
         static let cornerTick: CGFloat = 18
         static let hudHeight: CGFloat = 44
+        static let minTapTarget: CGFloat = 44
         static let gutter: CGFloat = 16
     }
 

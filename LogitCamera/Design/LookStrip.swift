@@ -25,10 +25,13 @@ struct LookStrip: View {
                         .font(.system(.caption2, design: .monospaced))
                         .foregroundStyle(Theme.Palette.inkSecondary)
                         .frame(width: 26, alignment: .trailing)
+                        .accessibilityHidden(true)
                     Button("调整") { model.showsLookAdjust = true }
                         .font(.system(.caption, weight: .semibold))
                         .buttonStyle(.bordered)
                         .tint(.white)
+                        .frame(minHeight: Theme.Metric.minTapTarget)
+                        .accessibilityHint("打开 11 项滤镜微调面板")
                         .accessibilityIdentifier("look.adjust")
                 }
                 .padding(.horizontal, Theme.Metric.gutter)
@@ -68,7 +71,8 @@ struct LookStrip: View {
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(selected ? Color.white : .clear, lineWidth: 2))
                 Text(look.name)
-                    .font(.system(size: 11, weight: selected ? .semibold : .regular))
+                    .font(.system(.caption2, weight: selected ? .semibold : .regular))
+                    .minimumScaleFactor(0.8)
                     .foregroundStyle(selected ? Theme.Palette.ink : Theme.Palette.inkSecondary)
                     .lineLimit(1)
                     .frame(width: 60)
@@ -81,6 +85,7 @@ struct LookStrip: View {
             }
         }
         .accessibilityLabel(look.name)
+        .accessibilityHint(mine ? "自定义滤镜，长按可删除" : "应用\(look.name)滤镜")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("look.\(look.name)")
     }
