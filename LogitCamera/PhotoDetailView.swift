@@ -37,8 +37,10 @@ struct PhotoDetailView: View {
                     Group {
                         if let image = relookPreview ?? model.preview ?? model.thumbnail {
                             Image(uiImage: image).resizable().scaledToFit()
+                                .accessibilityLabel(relook.map { "刚刚拍摄的照片，已预览\($0.name)滤镜" } ?? "刚刚拍摄的照片")
                         } else {
                             ProgressView().tint(Theme.Palette.inkSecondary)
+                                .accessibilityLabel("正在加载照片")
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -48,14 +50,24 @@ struct PhotoDetailView: View {
                     actions(photo)
 
                     if let notice = model.notice {
-                        Text(notice.text)
-                            .font(.footnote)
-                            .foregroundStyle(notice.isWarning ? Theme.Palette.warning : Theme.Palette.inkSecondary)
-                            .multilineTextAlignment(.center)
+                        HStack(spacing: 6) {
+                            if notice.isWarning {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.Palette.warning)
+                                    .accessibilityHidden(true)
+                            }
+                            Text(notice.text)
+                                .font(.footnote)
+                                .foregroundStyle(notice.isWarning ? Theme.Palette.warning : Theme.Palette.inkSecondary)
+                                .multilineTextAlignment(.center)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                     if model.hasUnprotectedPhoto && !model.isSaving {
                         Button("丢弃这张未保存的照片", role: .destructive) { confirmsDiscard = true }
                             .font(.footnote)
+                            .frame(minHeight: Theme.Metric.minTapTarget)
                     }
                 }
             }
@@ -82,6 +94,7 @@ struct PhotoDetailView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(model.presets + model.myLooks, id: \.name) { look in
+                        let selected = relook?.name == look.name
                         Button { choose(look) } label: {
                             VStack(spacing: 3) {
                                 Group {
@@ -94,12 +107,19 @@ struct PhotoDetailView: View {
                                 .frame(width: 44, height: 58)
                                 .clipShape(RoundedRectangle(cornerRadius: 5))
                                 .overlay(RoundedRectangle(cornerRadius: 5)
-                                    .stroke(relook?.name == look.name ? Color.white : .clear, lineWidth: 2))
-                                Text(look.name).font(.system(size: 10)).lineLimit(1).frame(width: 52)
-                                    .foregroundStyle(relook?.name == look.name ? Theme.Palette.ink : Theme.Palette.inkSecondary)
+                                    .stroke(selected ? Color.white : .clear, lineWidth: 2))
+                                Text(look.name)
+                                    .font(.system(.caption2, weight: selected ? .semibold : .regular))
+                                    .minimumScaleFactor(0.8)
+                                    .lineLimit(1)
+                                    .frame(width: 52)
+                                    .foregroundStyle(selected ? Theme.Palette.ink : Theme.Palette.inkSecondary)
                             }
                         }
                         .buttonStyle(.plain)
+                        .accessibilityLabel("滤镜 \(look.name)")
+                        .accessibilityHint("预览此滤镜效果")
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                         .accessibilityIdentifier("detail.look.\(look.name)")
                     }
                 }
@@ -115,7 +135,7 @@ struct PhotoDetailView: View {
                     }
                 } label: {
                     Label(savingLook ? "正在保存…" : "用「\(relook.name)」另存为新照片", systemImage: "plus.square.on.square")
-                        .frame(minHeight: 36)
+                        .frame(minHeight: Theme.Metric.minTapTarget)
                 }
                 .buttonStyle(.bordered)
                 .disabled(savingLook)
@@ -162,11 +182,13 @@ struct PhotoDetailView: View {
             HStack(spacing: 8) {
                 Text("EXIF")
                 Rectangle().fill(Theme.Palette.hairline).frame(width: 1, height: 10)
+                    .accessibilityHidden(true)
                 Text(model.photoPixelSize.map { "\(Int($0.width)) × \(Int($0.height))" } ?? "—")
                     .monospacedDigit()
+                    .accessibilityHint("照片像素尺寸")
                     .accessibilityIdentifier("photo.dimensions")
             }
-            .font(.system(size: 11, design: .monospaced))
+            .font(.system(.caption2, design: .monospaced))
             .foregroundStyle(Theme.Palette.inkTertiary)
         }
     }

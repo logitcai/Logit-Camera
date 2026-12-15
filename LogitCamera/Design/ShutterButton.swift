@@ -23,6 +23,7 @@ struct ShutterButton: View {
             .opacity(disabled && !busy ? 0.4 : 1)
             .accessibilityLabel("拍照并保存")
             .accessibilityValue(readiness.map { $0 >= 0.9 ? "AI 认为现在是好时机" : "AI 取景中" } ?? "")
+            .accessibilityHint(agent.isEnabled ? "立即连拍并由 AI 挑选最佳照片" : "拍摄并保存照片")
             .accessibilityIdentifier("camera.shutter")
             .sensoryFeedback(.impact(weight: .medium), trigger: model.state.isCapturing)
     }
@@ -39,14 +40,14 @@ struct ShutterButton: View {
                         .shadow(color: Theme.Palette.accent.opacity(0.6 * level * readiness), radius: 8)
                 }
                 .frame(width: 78, height: 78)
-                .animation(.easeOut(duration: 0.3), value: readiness)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: readiness)
             } else {
                 Circle().stroke(Theme.Palette.ink, lineWidth: 2).frame(width: 78, height: 78)
             }
             let size: CGFloat = busy ? 54 : 64
             Circle().fill(Color.white).frame(width: size, height: size)
-                .animation(.snappy(duration: 0.15), value: busy)
-            if busy { ProgressView().tint(.black) }
+                .animation(reduceMotion ? nil : .snappy(duration: 0.15), value: busy)
+            if busy { ProgressView().tint(.black).accessibilityLabel("正在拍摄或保存") }
         }
         .frame(width: 84, height: 84)
         .contentShape(Circle())

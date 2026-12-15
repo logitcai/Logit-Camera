@@ -28,7 +28,8 @@ struct BurstFilmstrip: View {
                     .overlay(alignment: .top) {
                         if chosen && picked {
                             Text("AI 选择")
-                                .font(.system(size: 9, weight: .semibold))
+                                .font(.system(.caption2, weight: .semibold))
+                                .dynamicTypeSize(...DynamicTypeSize.large)
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, 5)
                                 .padding(.vertical, 2)
@@ -39,12 +40,12 @@ struct BurstFilmstrip: View {
                         }
                     }
                     .shadow(color: .black.opacity(0.6), radius: 6, y: 3)
-                    .scaleEffect(chosen && picked ? 1.12 : (shown ? 1 : 0.8))
-                    .offset(y: chosen && picked ? -8 : (shown ? 0 : 20))
+                    .scaleEffect(reduceMotion ? 1 : (chosen && picked ? 1.12 : (shown ? 1 : 0.8)))
+                    .offset(y: reduceMotion ? 0 : (chosen && picked ? -8 : (shown ? 0 : 20)))
                     .opacity(shown ? (picked && !chosen ? 0.45 : 1) : 0)
                     .animation(reduceMotion ? .easeOut(duration: 0.2)
                                : .spring(duration: 0.4, bounce: 0.25).delay(Double(index) * 0.07), value: shown)
-                    .animation(.spring(duration: 0.35, bounce: 0.3), value: picked)
+                    .animation(reduceMotion ? .easeOut(duration: 0.2) : .spring(duration: 0.35, bounce: 0.3), value: picked)
             }
         }
         .task(id: preview.id) {

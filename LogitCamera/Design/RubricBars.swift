@@ -18,10 +18,12 @@ struct RubricBars: View {
                 Text("导演点评").font(.caption).foregroundStyle(.secondary)
             }
             ForEach(result.scores, id: \.criterion) { score in
+                let criterionName = name(score.criterion)
+                let unweighted = (weights[score.criterion] ?? 0) == 0
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
-                        Text(name(score.criterion)).font(.caption.weight(.semibold))
-                        if (weights[score.criterion] ?? 0) == 0 {
+                        Text(criterionName).font(.caption.weight(.semibold))
+                        if unweighted {
                             Text("不计分").font(.caption2).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -34,10 +36,13 @@ struct RubricBars: View {
                                 .frame(width: geometry.size.width * CGFloat(score.score) / 4)
                         }
                     }
-                    .frame(height: 3)
+                    .frame(height: 4)
+                    .accessibilityHidden(true)
                     Text(score.evidence).font(.caption2).foregroundStyle(.secondary)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(unweighted ? "\(criterionName)（不计分）" : criterionName)
+                .accessibilityValue("\(score.score) 分，满分 4 分。\(score.evidence)")
             }
         }
         .accessibilityIdentifier("camera.rubric")

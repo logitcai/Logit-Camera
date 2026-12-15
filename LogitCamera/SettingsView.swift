@@ -22,6 +22,10 @@ struct SettingsView: View {
                     SecureField("输入新的 API 密钥", text: $key)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .textContentType(.password)
+                        .submitLabel(.done)
+                        .accessibilityLabel("API 密钥")
+                        .accessibilityIdentifier("settings.apiKeyField")
                     Button("保存密钥") {
                         do {
                             try model.saveAPIKey(key)
@@ -30,12 +34,22 @@ struct SettingsView: View {
                         } catch { self.error = error.localizedDescription }
                     }
                     .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("settings.saveKey")
                     if model.hasAPIKey {
                         Button("移除本机密钥", role: .destructive) {
                             do { try model.removeAPIKey() } catch { self.error = error.localizedDescription }
                         }
+                        .accessibilityIdentifier("settings.removeKey")
                     }
-                    if let error { Text(error).foregroundStyle(Theme.Palette.warning) }
+                    if let error {
+                        Label(error, systemImage: "exclamationmark.triangle.fill")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.Palette.warning)
+                            .onAppear { AccessibilityNotification.Announcement(error).post() }
+                            .onChange(of: error) { _, value in
+                                AccessibilityNotification.Announcement(value).post()
+                            }
+                    }
                 } header: {
                     Text("AI")
                 }

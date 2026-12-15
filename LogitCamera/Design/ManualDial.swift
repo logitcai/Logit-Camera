@@ -8,6 +8,7 @@ struct ManualDial: View {
     @State private var draftBias: Float = 0
     @State private var editingBias = false
     @State private var draftAperture: Float = 2.8
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Mode: String, CaseIterable { case aperture = "光圈", bias = "曝光" }
 
@@ -15,27 +16,41 @@ struct ManualDial: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            HStack(spacing: 18) {
+            HStack(spacing: 12) {
                 ForEach(Mode.allCases, id: \.self) { item in
-                    Button { mode = item } label: {
+                    Button {
+                        if reduceMotion {
+                            mode = item
+                        } else {
+                            withAnimation(.snappy(duration: 0.2)) { mode = item }
+                        }
+                    } label: {
                         VStack(spacing: 4) {
                             Text(item.rawValue).font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(mode == item ? Theme.Palette.ink : Theme.Palette.inkTertiary)
                             Rectangle().fill(mode == item ? Theme.Palette.ink : .clear).frame(width: 14, height: 1.5)
                         }
-                        .frame(minHeight: 32)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: Theme.Metric.minTapTarget, minHeight: Theme.Metric.minTapTarget)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint("切换到\(item.rawValue)调节")
                     .accessibilityAddTraits(mode == item ? .isSelected : [])
                     .accessibilityIdentifier("dial.\(item == .aperture ? "aperture" : "bias")")
                 }
                 Spacer()
-                if state.isApplying { ProgressView().controlSize(.mini) }
+                if state.isApplying {
+                    ProgressView().controlSize(.mini)
+                        .accessibilityLabel("正在应用相机参数")
+                }
                 Button("全部自动", action: model.resetCamera)
                     .font(.system(.caption, weight: .medium))
                     .foregroundStyle(Theme.Palette.inkSecondary)
                     .disabled(!state.canCapture)
-                    .frame(minHeight: 32)
+                    .opacity(state.canCapture ? 1 : 0.4)
+                    .frame(minHeight: Theme.Metric.minTapTarget)
+                    .contentShape(Rectangle())
                     .accessibilityLabel("恢复自动光圈、自动对焦和零曝光补偿")
             }
             .padding(.horizontal, Theme.Metric.gutter)
@@ -71,6 +86,7 @@ struct ManualDial: View {
             }
             .disabled(!state.canAdjust)
             .accessibilityLabel("目标光圈")
+            .accessibilityValue(CameraText.aperture(draftAperture))
             .padding(.horizontal, Theme.Metric.gutter)
         } else {
             ViewThatFits(in: .horizontal) {
@@ -170,6 +186,7 @@ struct ManualDial: View {
                 editingBias = editing
                 if !editing { model.setExposureBias(draftBias) }
             }
+            .accessibilityValue(CameraText.bias(draftBias))
         }
         .accessibilityIdentifier("dial.biasRuler")
     }

@@ -13,16 +13,22 @@ struct AIStatusLine: View {
                     .fill(dotColor)
                     .frame(width: 7, height: 7)
                     .shadow(color: dotColor.opacity(0.8), radius: agent.isEnabled ? 4 : 0)
+                    .accessibilityHidden(true)
                 Text(summary)
                     .foregroundStyle(agent.faulted ? Theme.Palette.warning : Theme.Palette.ink)
                 Image(systemName: "chevron.up")
                     .font(.system(size: 9, weight: .semibold))
                     .foregroundStyle(Theme.Palette.inkTertiary)
+                    .accessibilityHidden(true)
             }
             .font(.system(.footnote, weight: .medium))
             .lineLimit(1)
             .padding(.horizontal, 14)
-            .frame(minHeight: 44)
+            .padding(.vertical, 6)
+            .background(Color.black.opacity(0.45), in: Capsule())
+            .overlay(Capsule().stroke(agent.faulted ? Theme.Palette.warning.opacity(0.5) : Theme.Palette.hairline,
+                                      lineWidth: 1))
+            .frame(minHeight: Theme.Metric.minTapTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
